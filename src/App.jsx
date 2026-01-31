@@ -5,20 +5,18 @@ import Footer from "./components/Footer";
 /* USER PAGES */
 import Home from "./pages/Home";
 import Services from "./pages/Services";
-import Products from "./pages/Products";
-import Appointment from "./pages/Appointment";
+import Projects from "./pages/Projects";
+
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
 
 /* ADMIN */
 import AdminLayout from "./admin/AdminLayout";
 import Dashboard from "./admin/Dashboard";
 import Users from "./admin/Users";
-import ServicesAdmin from "./admin/Services";
+import ServicesAdmin from "./admin/ConstructionServicesAdmin";
 import Bookings from "./admin/Bookings";
 import Revenue from "./admin/Revenue";
 import Settings from "./admin/Settings";
@@ -26,7 +24,7 @@ import Settings from "./admin/Settings";
 /* 🔥 PRESENCE HOOK */
 import useUserPresence from "./hooks/useUserPresence";
 import AdminProtectedRoute from "./routes/AdminProtectedRoute";
-import AdminOrders from "./admin/Orders";
+import AdminOrders from "./admin/AdminRequests";
 import AdminEnquiries from "./admin/AdminEnquiries";
 
 function App() {
@@ -45,10 +43,8 @@ function App() {
         {/* USER PAGES */}
         <Route path="/home" element={<Home />} />
         <Route path="/services" element={<Services />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/appointment" element={<Appointment />} />
+        <Route path="/projects" element={<Projects />} />
+  
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/admin/enquiries" element={<AdminEnquiries />} />
@@ -66,7 +62,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="users" element={<Users />} />
           <Route path="services" element={<ServicesAdmin />} />
-          <Route path="bookings" element={<Bookings />} />
+          <Route path="requests" element={<Bookings />} />
           <Route path="revenue" element={<Revenue />} />
           <Route path="settings" element={<Settings />} />
         </Route>

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const API = "https://salon-server-gurw.onrender.com/api/services";
-const BASE_URL = "https://salon-server-gurw.onrender.com";
+const API = "http://localhost:4000/api/services"; // local API
+const BASE_URL = "http://localhost:4000";
 
-const ServicesAdmin = () => {
+const ConstructionServicesAdmin = () => {
   const [services, setServices] = useState([]);
   const [editId, setEditId] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -14,12 +14,17 @@ const ServicesAdmin = () => {
     price: "",
     description: "",
     image: null,
+    duration: "", // Estimated project duration
   });
 
   /* FETCH SERVICES */
   const fetchServices = async () => {
-    const res = await axios.get(API);
-    setServices(res.data);
+    try {
+      const res = await axios.get(API);
+      setServices(res.data);
+    } catch (err) {
+      console.error("Failed to fetch services:", err);
+    }
   };
 
   useEffect(() => {
@@ -43,18 +48,22 @@ const ServicesAdmin = () => {
     formData.append("name", form.name);
     formData.append("price", form.price);
     formData.append("description", form.description);
+    formData.append("duration", form.duration);
     if (form.image) formData.append("image", form.image);
 
-    if (editId) {
-      await axios.put(`${API}/${editId}`, formData);
-    } else {
-      await axios.post(API, formData);
+    try {
+      if (editId) {
+        await axios.put(`${API}/${editId}`, formData);
+      } else {
+        await axios.post(API, formData);
+      }
+      setForm({ name: "", price: "", description: "", image: null, duration: "" });
+      setEditId(null);
+      setPreview(null);
+      fetchServices();
+    } catch (err) {
+      console.error("Failed to save service:", err);
     }
-
-    setForm({ name: "", price: "", description: "", image: null });
-    setEditId(null);
-    setPreview(null);
-    fetchServices();
   };
 
   /* EDIT */
@@ -64,22 +73,27 @@ const ServicesAdmin = () => {
       name: service.name,
       price: service.price,
       description: service.description,
+      duration: service.duration || "",
       image: null,
     });
-    setPreview(`${BASE_URL}${service.image}`);
+    setPreview(service.image ? `${BASE_URL}${service.image}` : null);
   };
 
   /* DELETE */
   const handleDelete = async (id) => {
-    if (confirm("Delete this service?")) {
-      await axios.delete(`${API}/${id}`);
-      fetchServices();
+    if (confirm("Delete this construction service?")) {
+      try {
+        await axios.delete(`${API}/${id}`);
+        fetchServices();
+      } catch (err) {
+        console.error("Failed to delete service:", err);
+      }
     }
   };
 
   return (
     <>
-      <h1 className="text-3xl font-bold mb-6">Manage Services</h1>
+      <h1 className="text-3xl font-bold mb-6">Manage Construction Services</h1>
 
       {/* FORM */}
       <form
@@ -87,11 +101,11 @@ const ServicesAdmin = () => {
         className="bg-white p-6 rounded-xl shadow mb-10 space-y-4 max-w-xl"
       >
         <h2 className="text-xl font-semibold">
-          {editId ? "Edit Service" : "Add Service"}
+          {editId ? "Edit Service" : "Add New Service"}
         </h2>
 
         <input
-          placeholder="Service Name"
+          placeholder="Service / Project Name"
           required
           className="w-full border p-2 rounded"
           value={form.name}
@@ -99,26 +113,29 @@ const ServicesAdmin = () => {
         />
 
         <input
-          placeholder="Price (₹)"
+          placeholder="Price / Estimated Cost (₹)"
           required
           className="w-full border p-2 rounded"
           value={form.price}
           onChange={(e) => setForm({ ...form, price: e.target.value })}
         />
 
+        <input
+          placeholder="Estimated Duration (e.g., 3 months)"
+          className="w-full border p-2 rounded"
+          value={form.duration}
+          onChange={(e) => setForm({ ...form, duration: e.target.value })}
+        />
+
         <textarea
-          placeholder="Description"
+          placeholder="Description / Details"
           className="w-full border p-2 rounded"
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
         />
 
         {/* IMAGE UPLOAD */}
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleImageChange}
-        />
+        <input type="file" accept="image/*" onChange={handleImageChange} />
 
         {/* IMAGE PREVIEW */}
         {preview && (
@@ -140,6 +157,7 @@ const ServicesAdmin = () => {
           <div key={s._id} className="bg-white p-6 rounded-xl shadow">
             <h3 className="font-semibold text-lg">{s.name}</h3>
             <p className="text-gray-600">₹{s.price}</p>
+            {s.duration && <p className="text-gray-500 text-sm">Duration: {s.duration}</p>}
             <p className="text-sm mt-1 text-gray-500">{s.description}</p>
 
             {s.image && (
@@ -171,4 +189,4 @@ const ServicesAdmin = () => {
   );
 };
 
-export default ServicesAdmin;
+export default ConstructionServicesAdmin;

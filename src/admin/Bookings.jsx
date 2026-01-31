@@ -1,29 +1,285 @@
+// import { useEffect, useState, useMemo } from "react";
+// import axios from "axios";
+// import { motion, AnimatePresence } from "framer-motion";
+// import { io } from "socket.io-client";
+
+// // 🔹 Local API & Socket
+// const BOOKINGS_API = "http://localhost:4000/api/enquiries";
+// const SOCKET_URL = "http://localhost:4000";
+// const socket = io(SOCKET_URL);
+
+// const Bookings = () => {
+//   const [requests, setRequests] = useState([]);
+//   const [loading, setLoading] = useState(true);
+
+//   // Filters
+//   const [search, setSearch] = useState("");
+//   const [statusTab, setStatusTab] = useState("All");
+//   const [fromDate, setFromDate] = useState("");
+//   const [toDate, setToDate] = useState("");
+
+//   /* 🔹 Fetch requests */
+//   const fetchRequests = async () => {
+//     try {
+//       setLoading(true);
+//       const res = await axios.get(BOOKINGS_API);
+//       setRequests(res.data);
+//     } catch (err) {
+//       console.error("Failed to fetch requests:", err);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   /* 🔹 Initial fetch + socket */
+//   useEffect(() => {
+//     fetchRequests();
+
+//     socket.on("request-created", fetchRequests);
+//     socket.on("request-updated", fetchRequests);
+
+//     return () => {
+//       socket.off("request-created");
+//       socket.off("request-updated");
+//     };
+//   }, []);
+
+//   /* 🔹 Update status */
+//   const updateStatus = async (id, newStatus) => {
+//     setRequests((prev) =>
+//       prev.map((r) => (r._id === id ? { ...r, status: newStatus } : r))
+//     );
+
+//     try {
+//       await axios.put(`${BOOKINGS_API}/${id}`, { status: newStatus });
+//     } catch (err) {
+//       console.error("Failed to update status:", err);
+//       fetchRequests();
+//     }
+//   };
+
+//   /* 🔹 Filter + Search (SAFE) */
+//   const filteredRequests = useMemo(() => {
+//     return requests.filter((r) => {
+//       const name = r.customerName?.toLowerCase() || "";
+//       const phone = r.phone || "";
+//       const service = r.serviceTitle?.toLowerCase() || "";
+//       const query = search.toLowerCase();
+
+//       const matchesSearch =
+//         name.includes(query) ||
+//         phone.includes(search) ||
+//         service.includes(query);
+
+//       const matchesStatus =
+//         statusTab === "All" ? true : r.status === statusTab;
+
+//       const requestDate = r.preferredDate
+//         ? new Date(r.preferredDate)
+//         : null;
+
+//       const isAfterFrom = fromDate
+//         ? requestDate >= new Date(fromDate)
+//         : true;
+
+//       const isBeforeTo = toDate
+//         ? requestDate <= new Date(toDate)
+//         : true;
+
+//       return matchesSearch && matchesStatus && isAfterFrom && isBeforeTo;
+//     });
+//   }, [requests, search, statusTab, fromDate, toDate]);
+
+//   /* 🔹 Metrics */
+//   const metrics = useMemo(() => {
+//     const total = requests.length;
+//     const pending = requests.filter((r) => r.status === "New").length;
+//     const completed = requests.filter((r) => r.status === "Completed").length;
+//     return { total, pending, completed };
+//   }, [requests]);
+
+//   if (loading)
+//     return <p className="text-center mt-10">Loading construction requests...</p>;
+
+//   return (
+//     <div className="py-6 px-4 max-w-7xl mx-auto">
+//       <h1 className="text-2xl md:text-3xl font-bold mb-6">
+//         Construction Service Requests
+//       </h1>
+
+//       {/* METRICS */}
+//       <div className="flex flex-col md:flex-row gap-4 mb-6">
+//         {[
+//           { label: "Total Requests", value: metrics.total, bg: "bg-green-600" },
+//           { label: "Pending", value: metrics.pending, bg: "bg-yellow-500" },
+//           { label: "Completed", value: metrics.completed, bg: "bg-blue-600" },
+//         ].map((metric) => (
+//           <motion.div
+//             key={metric.label}
+//             className={`${metric.bg} text-white p-4 rounded-lg flex-1 text-center shadow`}
+//             layout
+//             initial={{ scale: 0.9, opacity: 0 }}
+//             animate={{ scale: 1, opacity: 1 }}
+//           >
+//             <p className="text-sm">{metric.label}</p>
+//             <p className="text-xl font-bold">{metric.value}</p>
+//           </motion.div>
+//         ))}
+//       </div>
+
+//       {/* SEARCH + DATE */}
+//       <div className="grid md:grid-cols-4 gap-4 mb-6">
+//         <input
+//           type="text"
+//           placeholder="Search service / name / phone"
+//           className="border p-2 rounded"
+//           value={search}
+//           onChange={(e) => setSearch(e.target.value)}
+//         />
+//         <input
+//           type="date"
+//           className="border p-2 rounded"
+//           value={fromDate}
+//           onChange={(e) => setFromDate(e.target.value)}
+//         />
+//         <input
+//           type="date"
+//           className="border p-2 rounded"
+//           value={toDate}
+//           onChange={(e) => setToDate(e.target.value)}
+//         />
+//       </div>
+
+//       {/* STATUS TABS */}
+//       <div className="flex gap-3 mb-6">
+//         {["All", "New", "Completed"].map((tab) => (
+//           <button
+//             key={tab}
+//             onClick={() => setStatusTab(tab)}
+//             className={`px-4 py-2 rounded-full ${
+//               statusTab === tab ? "bg-black text-white" : "bg-gray-200"
+//             }`}
+//           >
+//             {tab}
+//           </button>
+//         ))}
+//       </div>
+
+//       {/* MOBILE VIEW */}
+//       <div className="lg:hidden space-y-4">
+//         <AnimatePresence>
+//           {filteredRequests.map((r) => (
+//             <motion.div
+//               key={r._id}
+//               className="bg-white shadow rounded-lg p-4"
+//             >
+//               <div className="flex justify-between mb-2">
+//                 <h3 className="font-semibold">{r.serviceTitle}</h3>
+//                 <span className={`px-2 py-1 text-xs rounded text-white ${
+//                   r.status === "New" ? "bg-yellow-500" : "bg-green-500"
+//                 }`}>
+//                   {r.status}
+//                 </span>
+//               </div>
+
+//               <p>Name: {r.customerName}</p>
+//               <p>Phone: {r.phone}</p>
+//               <p>Date: {r.preferredDate}</p>
+//               <p>Time: {r.preferredTime}</p>
+
+//               {r.status !== "Completed" && (
+//                 <button
+//                   onClick={() => updateStatus(r._id, "Completed")}
+//                   className="w-full mt-3 bg-green-600 text-white py-2 rounded"
+//                 >
+//                   Mark Completed
+//                 </button>
+//               )}
+//             </motion.div>
+//           ))}
+//         </AnimatePresence>
+//       </div>
+
+//       {/* DESKTOP TABLE */}
+//       <div className="hidden lg:block bg-white shadow rounded-xl overflow-x-auto">
+//         <table className="w-full min-w-[900px]">
+//           <thead className="bg-gray-100">
+//             <tr>
+//               <th className="p-4 text-left">Service</th>
+//               <th>Name</th>
+//               <th>Phone</th>
+//               <th>Date</th>
+//               <th>Time</th>
+//               <th>Status</th>
+//               <th>Action</th>
+//             </tr>
+//           </thead>
+
+//           <tbody>
+//             <AnimatePresence>
+//               {filteredRequests.map((r) => (
+//                 <motion.tr key={r._id} className="border-t">
+//                   <td className="p-4">{r.serviceTitle}</td>
+//                   <td>{r.customerName}</td>
+//                   <td>{r.phone}</td>
+//                   <td>{r.preferredDate}</td>
+//                   <td>{r.preferredTime}</td>
+//                   <td>
+//                     <span className={`px-3 py-1 rounded-full text-white text-sm ${
+//                       r.status === "New" ? "bg-yellow-500" : "bg-green-500"
+//                     }`}>
+//                       {r.status}
+//                     </span>
+//                   </td>
+//                   <td>
+//                     {r.status !== "Completed" && (
+//                       <button
+//                         onClick={() => updateStatus(r._id, "Completed")}
+//                         className="px-3 py-1 bg-green-600 text-white rounded"
+//                       >
+//                         Mark Completed
+//                       </button>
+//                     )}
+//                   </td>
+//                 </motion.tr>
+//               ))}
+//             </AnimatePresence>
+//           </tbody>
+//         </table>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default Bookings;
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { io } from "socket.io-client";
 
-const API = `${import.meta.env.VITE_API_URL}/api/bookings`;
-const SOCKET_URL = import.meta.env.VITE_API_URL;
-
+// 🔹 Local API & Socket
+const BOOKINGS_API = "http://localhost:4000/api/enquiries";
+const SOCKET_URL = "http://localhost:4000";
 const socket = io(SOCKET_URL);
 
 const Bookings = () => {
-  const [bookings, setBookings] = useState([]);
+  const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // 🔎 Filters
+  // Filters
   const [search, setSearch] = useState("");
   const [statusTab, setStatusTab] = useState("All");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
-  // 🔹 Fetch bookings
-  const fetchBookings = async () => {
+  /* 🔹 Fetch bookings (only those with serviceTitle) */
+  const fetchRequests = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(API);
-      setBookings(res.data);
+      const res = await axios.get(BOOKINGS_API);
+      // Only show bookings that were made via Services page
+      const bookedServices = res.data.filter((r) => r.serviceTitle);
+      setRequests(bookedServices);
     } catch (err) {
       console.error("Failed to fetch bookings:", err);
     } finally {
@@ -31,67 +287,87 @@ const Bookings = () => {
     }
   };
 
-  // 🔹 Initial fetch + WebSocket
+  /* 🔹 Initial fetch + socket */
   useEffect(() => {
-    fetchBookings();
+    fetchRequests();
 
-    socket.on("booking-updated", () => fetchBookings());
-    socket.on("booking-created", () => fetchBookings());
+    socket.on("request-created", fetchRequests);
+    socket.on("request-updated", fetchRequests);
 
     return () => {
-      socket.off("booking-updated");
-      socket.off("booking-created");
+      socket.off("request-created");
+      socket.off("request-updated");
     };
   }, []);
 
-  // 🔹 Update status with optimistic UI
+  /* 🔹 Update status */
   const updateStatus = async (id, newStatus) => {
-    // Optimistic UI
-    setBookings((prev) =>
-      prev.map((b) => (b._id === id ? { ...b, status: newStatus } : b))
+    setRequests((prev) =>
+      prev.map((r) => (r._id === id ? { ...r, status: newStatus } : r))
     );
-
     try {
-      await axios.put(`${API}/${id}`, { status: newStatus });
+      await axios.put(`${BOOKINGS_API}/${id}`, { status: newStatus });
     } catch (err) {
-      console.error("Update failed:", err);
-      fetchBookings(); // revert on failure
+      console.error("Failed to update status:", err);
+      fetchRequests();
     }
   };
 
-  // 🔹 Filtered bookings
-  const filteredBookings = useMemo(() => {
-    return bookings.filter((b) => {
+  /* 🔹 Delete booking */
+  const deleteBooking = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this booking?")) return;
+    try {
+      await axios.delete(`${BOOKINGS_API}/${id}`);
+      setRequests((prev) => prev.filter((r) => r._id !== id));
+    } catch (err) {
+      console.error("Failed to delete booking:", err);
+      alert("Failed to delete booking.");
+      fetchRequests();
+    }
+  };
+
+  /* 🔹 Filter + Search */
+  const filteredRequests = useMemo(() => {
+    return requests.filter((r) => {
+      const name = r.customerName?.toLowerCase() || "";
+      const phone = r.phone || "";
+      const service = r.serviceTitle?.toLowerCase() || "";
+      const query = search.toLowerCase();
+
       const matchesSearch =
-        b.customerName.toLowerCase().includes(search.toLowerCase()) ||
-        b.phone.includes(search) ||
-        b.serviceTitle.toLowerCase().includes(search.toLowerCase());
+        name.includes(query) ||
+        phone.includes(search) ||
+        service.includes(query);
 
-      const matchesStatus = statusTab === "All" ? true : b.status === statusTab;
+      const matchesStatus =
+        statusTab === "All" ? true : r.status === statusTab;
 
-      const bookingDate = new Date(b.date);
-      const isAfterFrom = fromDate ? bookingDate >= new Date(fromDate) : true;
-      const isBeforeTo = toDate ? bookingDate <= new Date(toDate) : true;
+      const requestDate = r.preferredDate ? new Date(r.preferredDate) : null;
+
+      const isAfterFrom = fromDate ? requestDate >= new Date(fromDate) : true;
+      const isBeforeTo = toDate ? requestDate <= new Date(toDate) : true;
 
       return matchesSearch && matchesStatus && isAfterFrom && isBeforeTo;
     });
-  }, [bookings, search, statusTab, fromDate, toDate]);
+  }, [requests, search, statusTab, fromDate, toDate]);
 
-  // 🔹 Animated Dashboard metrics
+  /* 🔹 Metrics */
   const metrics = useMemo(() => {
-    const total = bookings.length;
-    const pending = bookings.filter((b) => b.status === "Pending").length;
-    const completed = bookings.filter((b) => b.status === "Completed").length;
+    const total = requests.length;
+    const pending = requests.filter((r) => r.status === "New").length;
+    const completed = requests.filter((r) => r.status === "Completed").length;
     return { total, pending, completed };
-  }, [bookings]);
+  }, [requests]);
 
   if (loading) return <p className="text-center mt-10">Loading bookings...</p>;
 
   return (
     <div className="py-6 px-4 max-w-7xl mx-auto">
-      <h1 className="text-2xl md:text-3xl font-bold mb-6">Bookings</h1>
+      <h1 className="text-2xl md:text-3xl font-bold mb-6">
+        Construction Service Bookings
+      </h1>
 
-      {/* 🟢 DASHBOARD METRICS WITH ANIMATION */}
+      {/* METRICS */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         {[
           { label: "Total Bookings", value: metrics.total, bg: "bg-green-600" },
@@ -104,27 +380,18 @@ const Bookings = () => {
             layout
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
           >
-            <p className="text-sm font-medium">{metric.label}</p>
-            <motion.p
-              key={metric.value} // animates on value change
-              className="text-xl font-bold"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            >
-              {metric.value}
-            </motion.p>
+            <p className="text-sm">{metric.label}</p>
+            <p className="text-xl font-bold">{metric.value}</p>
           </motion.div>
         ))}
       </div>
 
-      {/* 🔍 SEARCH + DATE FILTER */}
+      {/* SEARCH + DATE */}
       <div className="grid md:grid-cols-4 gap-4 mb-6">
         <input
           type="text"
-          placeholder="Search name / phone / service"
+          placeholder="Search service / name / phone"
           className="border p-2 rounded"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -143,13 +410,13 @@ const Bookings = () => {
         />
       </div>
 
-      {/* 📊 STATUS TABS */}
+      {/* STATUS TABS */}
       <div className="flex gap-3 mb-6">
-        {["All", "Pending", "Completed"].map((tab) => (
+        {["All", "New", "Completed"].map((tab) => (
           <button
             key={tab}
             onClick={() => setStatusTab(tab)}
-            className={`px-4 py-2 rounded-full text-sm font-medium ${
+            className={`px-4 py-2 rounded-full ${
               statusTab === tab ? "bg-black text-white" : "bg-gray-200"
             }`}
           >
@@ -158,45 +425,52 @@ const Bookings = () => {
         ))}
       </div>
 
-      {/* 📱 MOBILE */}
+      {/* MOBILE VIEW */}
       <div className="lg:hidden space-y-4">
         <AnimatePresence>
-          {filteredBookings.map((b) => (
+          {filteredRequests.map((r) => (
             <motion.div
-              key={b._id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
+              key={r._id}
               className="bg-white shadow rounded-lg p-4"
             >
               <div className="flex justify-between mb-2">
-                <h3 className="font-semibold">{b.serviceTitle}</h3>
+                <h3 className="font-semibold">{r.serviceTitle}</h3>
                 <span
                   className={`px-2 py-1 text-xs rounded text-white ${
-                    b.status === "Pending" ? "bg-yellow-500" : "bg-green-500"
+                    r.status === "New" ? "bg-yellow-500" : "bg-green-500"
                   }`}
                 >
-                  {b.status}
+                  {r.status}
                 </span>
               </div>
-              <p className="text-sm">Name: {b.customerName}</p>
-              <p className="text-sm">Phone: {b.phone}</p>
-              <p className="text-sm">Date: {b.date}</p>
-              <p className="text-sm">Time: {b.time}</p>
-              {b.status !== "Completed" && (
+
+              <p>Name: {r.customerName}</p>
+              <p>Phone: {r.phone}</p>
+              <p>Date: {r.preferredDate}</p>
+              <p>Time: {r.preferredTime}</p>
+
+              <div className="flex gap-2 mt-3">
+                {r.status !== "Completed" && (
+                  <button
+                    onClick={() => updateStatus(r._id, "Completed")}
+                    className="flex-1 bg-green-600 text-white py-2 rounded"
+                  >
+                    Mark Completed
+                  </button>
+                )}
                 <button
-                  onClick={() => updateStatus(b._id, "Completed")}
-                  className="w-full mt-3 bg-green-600 text-white py-2 rounded"
+                  onClick={() => deleteBooking(r._id)}
+                  className="flex-1 bg-red-600 text-white py-2 rounded"
                 >
-                  Mark Completed
+                  Delete
                 </button>
-              )}
+              </div>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
-      {/* 🖥 DESKTOP TABLE */}
+      {/* DESKTOP TABLE */}
       <div className="hidden lg:block bg-white shadow rounded-xl overflow-x-auto">
         <table className="w-full min-w-[900px]">
           <thead className="bg-gray-100">
@@ -210,39 +484,40 @@ const Bookings = () => {
               <th>Action</th>
             </tr>
           </thead>
+
           <tbody>
             <AnimatePresence>
-              {filteredBookings.map((b) => (
-                <motion.tr
-                  key={b._id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="border-t"
-                >
-                  <td className="p-4">{b.serviceTitle}</td>
-                  <td>{b.customerName}</td>
-                  <td>{b.phone}</td>
-                  <td>{b.date}</td>
-                  <td>{b.time}</td>
+              {filteredRequests.map((r) => (
+                <motion.tr key={r._id} className="border-t">
+                  <td className="p-4">{r.serviceTitle}</td>
+                  <td>{r.customerName}</td>
+                  <td>{r.phone}</td>
+                  <td>{r.preferredDate}</td>
+                  <td>{r.preferredTime}</td>
                   <td>
                     <span
                       className={`px-3 py-1 rounded-full text-white text-sm ${
-                        b.status === "Pending" ? "bg-yellow-500" : "bg-green-500"
+                        r.status === "New" ? "bg-yellow-500" : "bg-green-500"
                       }`}
                     >
-                      {b.status}
+                      {r.status}
                     </span>
                   </td>
-                  <td>
-                    {b.status !== "Completed" && (
+                  <td className="flex justify-items-center gap-2">
+                    {r.status !== "Completed" && (
                       <button
-                        onClick={() => updateStatus(b._id, "Completed")}
-                        className="px-3 py-1 bg-green-600 text-white rounded"
+                        onClick={() => updateStatus(r._id, "Completed")}
+                        className="px-3 py-1 bg-green-300 mt-2 text-black rounded"
                       >
                         Mark Completed
                       </button>
                     )}
+                    <button
+                      onClick={() => deleteBooking(r._id)}
+                      className="px-3 py-1 mt-2  bg-red-300 text-black rounded"
+                    >
+                      Delete
+                    </button>
                   </td>
                 </motion.tr>
               ))}
@@ -255,3 +530,4 @@ const Bookings = () => {
 };
 
 export default Bookings;
+

@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
+import { io } from "socket.io-client";
 
-const SERVICES_API = import.meta.env.VITE_SERVICES_API;
-const BOOKINGS_API = import.meta.env.VITE_BOOKINGS_API;
-const BASE_URL = import.meta.env.VITE_API_URL;
+/* 🔹 Local APIs */
+const SERVICES_API = "http://localhost:4000/api/services";
+const BOOKINGS_API = "http://localhost:4000/api/enquiries";
+const BASE_URL = "http://localhost:4000";
+
+/* 🔹 Socket.IO */
+const socket = io(BASE_URL);
 
 /* 🔹 Page animation */
 const pageTransition = {
   initial: { opacity: 0, y: 40 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
-  },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
 
 /* 🔹 Card scroll animation */
@@ -25,11 +26,7 @@ const cardAnimation = {
 /* 🔹 Modal animation */
 const modalVariant = {
   hidden: { opacity: 0, scale: 0.9 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.3 },
-  },
+  show: { opacity: 1, scale: 1, transition: { duration: 0.3 } },
 };
 
 /* 🔹 Skeleton Loader */
@@ -83,7 +80,7 @@ const Services = () => {
     return `${BASE_URL}${image}`;
   };
 
-  /* 🔹 Booking */
+  /* 🔹 Open Enquiry */
   const openBooking = (service) => {
     setSelectedService(service);
     setShowModal(true);
@@ -95,46 +92,41 @@ const Services = () => {
     setForm({ name: "", phone: "", date: "", time: "" });
   };
 
+  /* 🔹 Submit Enquiry */
   const handleBooking = async (e) => {
-    e.preventDefault();
-    if (!selectedService) return;
+  e.preventDefault();
 
-    try {
-      await axios.post(BOOKINGS_API, {
-        serviceTitle: selectedService.name,
-        price: selectedService.price,
-        customerName: form.name,
-        phone: form.phone,
-        date: form.date,
-        time: form.time,
-        status: "Pending",
-      });
+  try {
+    await axios.post(BOOKINGS_API, {
+      serviceTitle: selectedService.name,
+      estimatedCost: selectedService.price,
+      customerName: form.name,
+      phone: form.phone,
+      preferredDate: form.date,
+      preferredTime: form.time,
+      status: "New",
+    });
 
-      closeBooking();
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 3000);
-    } catch (err) {
-      console.error("Booking failed:", err);
-      alert("Booking failed. Try again.");
-    }
-  };
+    closeBooking();
+    setShowSuccess(true);
+    setTimeout(() => setShowSuccess(false), 3000);
+  } catch (err) {
+    alert("Request failed");
+  }
+};
+
 
   return (
-    <motion.section
-      {...pageTransition}
-      className="py-20 px-6 max-w-7xl mx-auto"
-    >
-      <h1 className="text-4xl font-bold mb-4 text-center">Our Services</h1>
+    <motion.section {...pageTransition} className="py-20 px-6 max-w-7xl mx-auto">
+      <h1 className="text-4xl font-bold mb-4 text-center">Our Construction Services</h1>
       <p className="text-gray-600 text-center mb-12">
-        Book your desired service instantly
+        Explore our services and request a site visit or project estimate
       </p>
 
       {/* 🔹 SERVICES GRID */}
       <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-8">
         {loading &&
-          Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
+          Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
 
         {!loading &&
           services.map((service, index) => (
@@ -159,23 +151,21 @@ const Services = () => {
 
               <div className="p-6">
                 <h3 className="text-xl font-semibold">{service.name}</h3>
-                <p className="text-gray-600 text-sm mt-2">
-                  {service.description}
-                </p>
-                <p className="font-bold mt-3">₹{service.price}</p>
+                <p className="text-gray-600 text-sm mt-2">{service.description}</p>
+                <p className="font-bold mt-3">Estimated: ₹{service.price}</p>
 
                 <button
                   onClick={() => openBooking(service)}
-                  className="mt-4 w-full bg-black text-white py-2 rounded hover:bg-gray-800"
+                  className="mt-4 w-full bg-blue-700 text-white py-2 rounded hover:bg-blue-800"
                 >
-                  Book Now
+                  Request Quote
                 </button>
               </div>
             </motion.div>
           ))}
       </div>
 
-      {/* 🔹 BOOKING MODAL */}
+      {/* 🔹 MODAL */}
       <AnimatePresence>
         {showModal && selectedService && (
           <motion.div
@@ -190,15 +180,12 @@ const Services = () => {
               animate="show"
               className="bg-white p-6 rounded-lg w-full max-w-md relative"
             >
-              <button
-                onClick={closeBooking}
-                className="absolute top-2 right-3 text-xl"
-              >
+              <button onClick={closeBooking} className="absolute top-2 right-3 text-xl">
                 ✕
               </button>
 
               <h2 className="text-2xl font-bold mb-4">
-                Book {selectedService.name}
+                Request Quote - {selectedService.name}
               </h2>
 
               <form className="space-y-4" onSubmit={handleBooking}>
@@ -208,9 +195,7 @@ const Services = () => {
                   required
                   className="w-full border p-2 rounded"
                   value={form.name}
-                  onChange={(e) =>
-                    setForm({ ...form, name: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
                 <input
                   type="tel"
@@ -218,37 +203,30 @@ const Services = () => {
                   required
                   className="w-full border p-2 rounded"
                   value={form.phone}
-                  onChange={(e) =>
-                    setForm({ ...form, phone: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 />
                 <input
                   type="date"
                   required
                   className="w-full border p-2 rounded"
                   value={form.date}
-                  onChange={(e) =>
-                    setForm({ ...form, date: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
                 />
                 <select
                   required
                   className="w-full border p-2 rounded"
                   value={form.time}
-                  onChange={(e) =>
-                    setForm({ ...form, time: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, time: e.target.value })}
                 >
-                  <option value="">Select Time</option>
+                  <option value="">Preferred Time</option>
                   <option>10:00 AM</option>
                   <option>12:00 PM</option>
                   <option>2:00 PM</option>
                   <option>4:00 PM</option>
-                  <option>6:00 PM</option>
                 </select>
 
-                <button className="w-full bg-black text-white py-2 rounded">
-                  Confirm Booking
+                <button className="w-full bg-blue-700 text-white py-2 rounded">
+                  Submit Enquiry
                 </button>
               </form>
             </motion.div>
@@ -265,7 +243,7 @@ const Services = () => {
             exit={{ opacity: 0 }}
             className="fixed bottom-6 right-6 bg-green-600 text-white px-6 py-3 rounded shadow"
           >
-            Appointment booked successfully 🎉
+            Enquiry submitted successfully ✅
           </motion.div>
         )}
       </AnimatePresence>

@@ -4,7 +4,7 @@ const Settings = () => {
       <h1 className="text-3xl font-bold mb-6">Settings</h1>
 
       <div className="bg-white p-6 rounded-xl shadow max-w-xl">
-        <label className="block mb-2">Salon Name</label>
+        <label className="block mb-2">Construction Company Name</label>
         <input className="w-full border p-2 rounded mb-4" />
 
         <label className="block mb-2">Contact Email</label>

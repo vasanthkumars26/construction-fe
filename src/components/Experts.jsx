@@ -1,26 +1,28 @@
 const Experts = () => {
   return (
     <section className="py-20 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12">
+      {/* Replace the image with a construction-related image */}
       <img
-        src="https://images.unsplash.com/photo-1519415943484-9fa1873496d4"
+        src="https://images.unsplash.com/photo-1581092795369-2e84c95a020d"
         className="rounded-lg"
-        alt="expert"
+        alt="construction expert"
       />
 
       <div>
         <span className="uppercase tracking-widest text-sm text-gray-500">
-          Experts in Field
+          Our Experts
         </span>
         <h2 className="text-4xl font-bold my-4">
-          Best Unisex Beauty Salon
+          Leading Construction Company
         </h2>
         <p className="text-gray-600 leading-relaxed">
-          Our team of internationally trained stylists deliver premium
-          grooming, hair styling, and beauty services in a luxurious ambience.
+          Our team of experienced engineers and architects deliver top-notch
+          construction and civil engineering services, ensuring quality, safety,
+          and timely project completion.
         </p>
 
         <button className="mt-6 underline font-semibold">
-          More About Us
+          Learn More About Us
         </button>
       </div>
     </section>

@@ -1,21 +1,18 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAE0c0q02BUT59HP_aatGZu1rprejU3Nso",
-  authDomain: "buynext-c56b9.firebaseapp.com",
-  projectId: "buynext-c56b9",
-  storageBucket: "buynext-c56b9.firebasestorage.app",
-  messagingSenderId: "341583386356",
-  appId: "1:341583386356:web:b87eecdce1f2a99edf30a1",
-  measurementId: "G-9VL4TYT1ME",
+  apiKey: "AIzaSyBtvrzTs3xtYQeNqeDTGVNHjakdqDf5VpI",
+  authDomain: "construction-website-8598b.firebaseapp.com",
+  projectId: "construction-website-8598b",
+  storageBucket: "construction-website-8598b.firebasestorage.app",
+  messagingSenderId: "441317084021",
+  appId: "1:441317084021:web:6648218d1565e45c34a13c",
 };
 
 const app = initializeApp(firebaseConfig);
 
-const auth = getAuth(app);
-
-const db = getFirestore(app);
-
-export { auth, db };
+export const auth = getAuth(app);
+export const provider = new GoogleAuthProvider();
+export const db = getFirestore(app);
