@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const API = "http://localhost:4000/api/services"; // local API
-const BASE_URL = "http://localhost:4000";
+const API = "https://construction-be.onrender.com/api/services";
+const BASE_URL = "https://construction-be.onrender.com";
 
 const ConstructionServicesAdmin = () => {
   const [services, setServices] = useState([]);

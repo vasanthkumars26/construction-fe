@@ -3,7 +3,7 @@ import { auth } from "../config/firebase";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 
-const ADMIN_UID = "8JyZ5ZyVIMNz05vBaSa70dBeDZw2";
+const ADMIN_UID = "bolVptdnp8WMFuvlpo46v1fgNro1";
 
 const AdminProtectedRoute = ({ children }) => {
   const [loading, setLoading] = useState(true);

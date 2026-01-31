@@ -4,9 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { io } from "socket.io-client";
 
 /* 🔹 Local APIs */
-const SERVICES_API = "http://localhost:4000/api/services";
-const BOOKINGS_API = "http://localhost:4000/api/enquiries";
-const BASE_URL = "http://localhost:4000";
+const SERVICES_API = "https://construction-be.onrender.com/api/services";
+const BOOKINGS_API = "https://construction-be.onrender.com/api/enquiries";
+const BASE_URL = "https://construction-be.onrender.com";
 
 /* 🔹 Socket.IO */
 const socket = io(BASE_URL);

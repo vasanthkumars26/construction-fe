@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import axios from "axios";
 
-const API = "http://localhost:4000/api/bookings";
+const API = "https://construction-be.onrender.com/api/bookings";
 
 const Contact = () => {
   const [formData, setFormData] = useState({

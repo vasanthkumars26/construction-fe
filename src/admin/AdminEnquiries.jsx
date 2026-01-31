@@ -471,7 +471,7 @@ const sendEmail = async ({ to, subject, message }) => {
   console.log("Email sent to:", to, { subject, message });
 };
 
-const API = "http://localhost:4000/api/bookings";
+const API = "https://construction-be.onrender.com/api/bookings";
 
 const statusStyles = {
   New: "bg-blue-100 text-blue-700",

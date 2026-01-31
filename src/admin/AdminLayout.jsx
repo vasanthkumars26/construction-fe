@@ -381,7 +381,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { io } from "socket.io-client";
 
-const BASE_URL = "http://localhost:4000";
+const BASE_URL = "https://construction-be.onrender.com";
 
 const API_BOOKINGS = `${BASE_URL}/api/bookings`;
 const API_ORDERS = `${BASE_URL}/api/orders`;

@@ -258,8 +258,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { io } from "socket.io-client";
 
 // 🔹 Local API & Socket
-const BOOKINGS_API = "http://localhost:4000/api/enquiries";
-const SOCKET_URL = "http://localhost:4000";
+const BOOKINGS_API = "https://construction-be.onrender.com/api/enquiries";
+const SOCKET_URL = "https://construction-be.onrender.com";
 const socket = io(SOCKET_URL);
 
 const Bookings = () => {

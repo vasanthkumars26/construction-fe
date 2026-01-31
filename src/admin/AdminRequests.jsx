@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaDoorClosed } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 
-const API = "http://localhost:4000/api/requests"; // local API
+const API = "https://construction-be.onrender.com/api/requests";
 
 const AdminRequests = () => {
   const navigate = useNavigate();

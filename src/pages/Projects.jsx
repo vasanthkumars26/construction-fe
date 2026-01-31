@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { auth } from "../config/firebase";
 import ProjectCard from "../components/ProjectCard";
 
-const ADMIN_UID = "YuGcmQdwEHd8zeLcsk1Oiq62v9b2";
+const ADMIN_UID = "bolVptdnp8WMFuvlpo46v1fgNro1";
 const PROJECTS_API = import.meta.env.VITE_PROJECTS_API;
 
 const Projects = () => {

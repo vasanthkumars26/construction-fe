@@ -4,9 +4,9 @@ import { signOut, onAuthStateChanged } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { FaBars, FaTimes, FaBell } from "react-icons/fa";
 
-const ADMIN_UID = "8JyZ5ZyVIMNz05vBaSa70dBeDZw2";
-const API_BOOKINGS = "http://localhost:4000/api/bookings";
-const API_ENQUIRIES = "http://localhost:4000/api/enquiries";
+const ADMIN_UID = "bolVptdnp8WMFuvlpo46v1fgNro1";
+const API_BOOKINGS = "https://construction-be.onrender.com/api/bookings";
+const API_ENQUIRIES = "https://construction-be.onrender.com/api/enquiries";
 
 const Navbar = () => {
   const [loggedIn, setLoggedIn] = useState(false);
